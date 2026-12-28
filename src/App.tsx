@@ -199,7 +199,7 @@ export default function App() {
                 SIMPATI
               </h1>
               <p className="mt-1.5 text-sm font-medium text-slate-700 leading-snug text-balance">
-                Sistem Manajemen Piket, Absensi &amp; Poin Terintegrasi
+                Sistem Manajemen Piket, Absensi &amp; poin TerintegrasI
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 SMK Negeri 1 Murung Pudak
