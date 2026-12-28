@@ -346,7 +346,7 @@ export default function App() {
         className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 sm:gap-2 shrink-0 overflow-x-auto"
         role="tablist"
       >
-        {APP_TABS.map((tab) => {
+        {APP_TABS.filter((tab) => tab.id === activeTab).map((tab) => {
           const isActive = tab.id === activeTab;
           const Icon = tab.id === 'scanwajah' ? ScanFace : ClipboardCheck;
 
