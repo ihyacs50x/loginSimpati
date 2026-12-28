@@ -1,0 +1,6 @@
+{
+  "name": "Portal Guru SMK Negeri 1 Murung Pudak",
+  "description": "Portal akses aplikasi Scan Wajah dan Absensi Kelas untuk guru SMK Negeri 1 Murung Pudak.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
