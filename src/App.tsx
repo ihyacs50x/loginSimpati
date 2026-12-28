@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { FormEvent, useState } from 'react';
-import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2 } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
+import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2, HelpCircle } from 'lucide-react';
 import { SchoolLogo } from './components/SchoolLogo';
+import { GuidedTour, PIKET_TOUR_STEPS } from './components/GuidedTour';
 
 const SESSION_KEY = 'smkn1mp_guru_logged_in';
+const TOUR_SEEN_KEY = 'simpati_piket_tour_seen';
 const PORTAL_PASSWORD = 'smkn1mp';
 
 type AppTabId = 'scanwajah' | 'absensikelas';
@@ -45,6 +47,35 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTabId>('scanwajah');
   const [isFrameLoading, setIsFrameLoading] = useState(true);
   const [isExited, setIsExited] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setIsTourOpen(false);
+      return;
+    }
+
+    let seen = false;
+    try {
+      seen = localStorage.getItem(TOUR_SEEN_KEY) === 'true';
+    } catch {
+      seen = false;
+    }
+
+    if (!seen) {
+      const timer = window.setTimeout(() => setIsTourOpen(true), 350);
+      return () => window.clearTimeout(timer);
+    }
+  }, [isAuthenticated]);
+
+  const handleCloseTour = () => {
+    setIsTourOpen(false);
+    try {
+      localStorage.setItem(TOUR_SEEN_KEY, 'true');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -245,27 +276,43 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col bg-[#f4f6f9] overflow-hidden">
-      <header className="w-full h-16 px-4 sm:px-6 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <SchoolLogo className="w-9 h-9 shrink-0" />
+      <header className="w-full h-16 px-3 sm:px-6 bg-white border-b border-slate-200 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <div
+          data-tour="brand"
+          className="flex items-center gap-2 sm:gap-3 min-w-0 px-1 py-1 rounded-lg"
+        >
+          <SchoolLogo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
           <span className="text-base sm:text-lg font-bold tracking-tight text-school-primary truncate whitespace-nowrap">
             SIMPATI
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Logout</span>
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            data-tour="tour-trigger"
+            onClick={() => setIsTourOpen(true)}
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-school-primary bg-school-primary/8 border border-school-primary/20 rounded-lg hover:bg-school-primary/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-school-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Panduan</span>
+          </button>
+
+          <button
+            type="button"
+            data-tour="logout"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Logout</span>
+          </button>
+        </div>
       </header>
 
       <nav
         aria-label="Pilih aplikasi"
-        className="w-full bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-1 sm:gap-2 shrink-0 overflow-x-auto"
+        className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 sm:gap-2 shrink-0 overflow-x-auto"
         role="tablist"
       >
         {APP_TABS.map((tab) => {
@@ -277,6 +324,7 @@ export default function App() {
               key={tab.id}
               type="button"
               role="tab"
+              data-tour={`tab-${tab.id}`}
               aria-selected={isActive}
               aria-controls={`panel-${tab.id}`}
               onClick={() => handleSelectTab(tab.id)}
@@ -302,6 +350,7 @@ export default function App() {
       <main
         id={`panel-${currentTab.id}`}
         role="tabpanel"
+        data-tour="workspace"
         className="relative flex-1 min-h-0 bg-white"
       >
         {isFrameLoading && (
@@ -315,6 +364,7 @@ export default function App() {
         )}
         <iframe
           key={currentTab.id}
+          data-tour-iframe="true"
           src={currentTab.url}
           title={currentTab.label}
           allow="camera; microphone; geolocation; fullscreen"
@@ -322,6 +372,17 @@ export default function App() {
           className="w-full h-full border-0 block bg-white"
         />
       </main>
+
+      {isTourOpen && (
+        <GuidedTour
+          isOpen={isTourOpen}
+          steps={PIKET_TOUR_STEPS}
+          activeTab={activeTab}
+          onEnsureTab={handleSelectTab}
+          onClose={handleCloseTour}
+          onComplete={handleCloseTour}
+        />
+      )}
     </div>
   );
 }
