@@ -44,6 +44,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [activeTab, setActiveTab] = useState<AppTabId>('scanwajah');
   const [isFrameLoading, setIsFrameLoading] = useState(true);
+  const [isExited, setIsExited] = useState(false);
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,6 +70,7 @@ export default function App() {
     setShowPassword(false);
     setActiveTab('scanwajah');
     setIsFrameLoading(true);
+    setIsExited(false);
     setIsAuthenticated(true);
   };
 
@@ -80,9 +82,33 @@ export default function App() {
     }
 
     setIsAuthenticated(false);
+    setIsExited(false);
     setPassword('');
     setShowPassword(false);
     setErrorMessage('');
+  };
+
+  const handleExitApp = () => {
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
+
+    setIsAuthenticated(false);
+    setPassword('');
+    setShowPassword(false);
+    setErrorMessage('');
+
+    try {
+      window.close();
+    } catch {
+      // Ignore close restrictions in mobile browsers / PWA
+    }
+
+    if (typeof window !== 'undefined' && !window.closed) {
+      setIsExited(true);
+    }
   };
 
   const handleSelectTab = (tabId: AppTabId) => {
@@ -95,13 +121,38 @@ export default function App() {
 
   const currentTab = APP_TABS.find((tab) => tab.id === activeTab) ?? APP_TABS[0];
 
+  if (isExited) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#f4f6f9] px-4">
+        <div className="w-full max-w-[420px] bg-white border border-slate-200/90 rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.06)] p-8 sm:p-10 text-center">
+          <div className="flex flex-col items-center mb-6">
+            <SchoolLogo className="w-20 h-20 sm:w-24 sm:h-24 mb-4" />
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-school-primary">
+              Anda telah keluar
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              Browser di HP membatasi penutupan otomatis aplikasi web. Silakan tekan tombol kembali atau tutup jendela ini untuk keluar sepenuhnya.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsExited(false)}
+            className="w-full min-h-[46px] px-4 py-2.5 text-base font-semibold text-white bg-school-primary hover:bg-school-primary-hover rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-school-primary transition-colors cursor-pointer"
+          >
+            Masuk Kembali
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex flex-col bg-[#f4f6f9]">
         <header className="w-full h-16 px-4 sm:px-6 flex items-center justify-end shrink-0">
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={handleExitApp}
             className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
