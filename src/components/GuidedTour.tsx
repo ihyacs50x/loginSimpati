@@ -43,7 +43,7 @@ export const PIKET_TOUR_STEPS: TourStep[] = [
     target: 'brand',
     title: 'Selamat Datang di SIMPATI',
     description:
-      'Portal piket resmi SMK Negeri 1 Murung Pudak yang menyatukan aplikasi Scan Wajah dan Absensi Kelas dalam satu layar.',
+      'Portal piket resmi SMK Negeri 1 Murung Pudak yang menyatukan aplikasi Scan Wajah serta Absensi dan Poin dalam satu layar.',
     placement: 'bottom',
     padding: 8,
     icon: 'brand',
@@ -61,7 +61,7 @@ export const PIKET_TOUR_STEPS: TourStep[] = [
   {
     id: 'tab-absensikelas',
     target: 'tab-absensikelas',
-    title: 'Tab Absensi Kelas',
+    title: 'Tab Absensi dan Poin',
     description:
       'Ketuk tab ini untuk beralih ke aplikasi rekap absen dan poin pelanggaran wali kelas tanpa membuka tab browser baru.',
     placement: 'bottom',
@@ -117,16 +117,6 @@ export const PIKET_TOUR_STEPS: TourStep[] = [
     placement: 'top',
     padding: 6,
     icon: 'table',
-  },
-  {
-    id: 'tour-trigger',
-    target: 'tour-trigger',
-    title: 'Tombol Panduan',
-    description:
-      'Kapan saja Anda ingin membuka ulang panduan setiap menu dari atas sampai bawah, cukup ketuk tombol Panduan ini.',
-    placement: 'bottom',
-    padding: 6,
-    icon: 'tour',
   },
   {
     id: 'logout',

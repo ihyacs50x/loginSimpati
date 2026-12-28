@@ -4,7 +4,7 @@
  */
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2, HelpCircle } from 'lucide-react';
+import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2 } from 'lucide-react';
 import { SchoolLogo } from './components/SchoolLogo';
 import { GuidedTour, PIKET_TOUR_STEPS } from './components/GuidedTour';
 
@@ -28,7 +28,7 @@ const APP_TABS: AppTab[] = [
   },
   {
     id: 'absensikelas',
-    label: 'Absensi Kelas',
+    label: 'Absensi dan Poin',
     url: 'https://ihyacs50x.github.io/absenpoin/',
   },
 ];
@@ -199,7 +199,7 @@ export default function App() {
                 SIMPATI
               </h1>
               <p className="mt-1.5 text-sm font-medium text-slate-700 leading-snug text-balance">
-                Sistem Manajemen Piket &amp; Absensi Terintegrasi
+                Sistem Manajemen Piket, Absensi &amp; Poin Terintegrasi
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 SMK Negeri 1 Murung Pudak
@@ -287,27 +287,15 @@ export default function App() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <button
-            type="button"
-            data-tour="tour-trigger"
-            onClick={() => setIsTourOpen(true)}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-school-primary bg-school-primary/8 border border-school-primary/20 rounded-lg hover:bg-school-primary/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-school-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Panduan</span>
-          </button>
-
-          <button
-            type="button"
-            data-tour="logout"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Logout</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          data-tour="logout"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Logout</span>
+        </button>
       </header>
 
       <nav
