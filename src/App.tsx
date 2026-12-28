@@ -27,7 +27,7 @@ const APP_TABS: AppTab[] = [
   {
     id: 'absensikelas',
     label: 'Absensi Kelas',
-    url: 'https://ihyacs50x.github.io/absensikelas/',
+    url: 'https://ihyacs50x.github.io/absenpoin/',
   },
 ];
 
