@@ -20,9 +20,11 @@ export function SchoolLogo({ className = 'w-24 h-24' }: SchoolLogoProps) {
     );
   }
 
+  const logoSrc = `${import.meta.env.BASE_URL}assets/aistudio/logo_74aa6821.png`;
+
   return (
     <img
-      src="/assets/aistudio/logo_74aa6821.png"
+      src={logoSrc}
       alt="Logo SMK Negeri 1 Murung Pudak"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
