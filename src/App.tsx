@@ -4,11 +4,12 @@
  */
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, LogOut, ScanFace, ClipboardCheck, Loader2, ChevronDown } from 'lucide-react';
 import { SchoolLogo } from './components/SchoolLogo';
 import { GuidedTour, PIKET_TOUR_STEPS } from './components/GuidedTour';
 
 const SESSION_KEY = 'smkn1mp_guru_logged_in';
+const ROLE_KEY = 'smkn1mp_guru_role';
 const TOUR_SEEN_KEY = 'simpati_piket_tour_seen';
 const PORTAL_PASSWORD = 'smkn1mp';
 
@@ -41,16 +42,31 @@ export default function App() {
       return false;
     }
   });
+  const [selectedRole, setSelectedRole] = useState<AppTabId>(() => {
+    try {
+      const saved = sessionStorage.getItem(ROLE_KEY);
+      return saved === 'absensikelas' ? 'absensikelas' : 'scanwajah';
+    } catch {
+      return 'scanwajah';
+    }
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [activeTab, setActiveTab] = useState<AppTabId>('scanwajah');
+  const [activeTab, setActiveTab] = useState<AppTabId>(() => {
+    try {
+      const saved = sessionStorage.getItem(ROLE_KEY);
+      return saved === 'absensikelas' ? 'absensikelas' : 'scanwajah';
+    } catch {
+      return 'scanwajah';
+    }
+  });
   const [isFrameLoading, setIsFrameLoading] = useState(true);
   const [isExited, setIsExited] = useState(false);
   const [isTourOpen, setIsTourOpen] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || activeTab !== 'scanwajah') {
       setIsTourOpen(false);
       return;
     }
@@ -66,7 +82,7 @@ export default function App() {
       const timer = window.setTimeout(() => setIsTourOpen(true), 350);
       return () => window.clearTimeout(timer);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, activeTab]);
 
   const handleCloseTour = () => {
     setIsTourOpen(false);
@@ -92,6 +108,7 @@ export default function App() {
 
     try {
       sessionStorage.setItem(SESSION_KEY, 'true');
+      sessionStorage.setItem(ROLE_KEY, selectedRole);
     } catch {
       // Ignore storage restrictions
     }
@@ -99,7 +116,7 @@ export default function App() {
     setErrorMessage('');
     setPassword('');
     setShowPassword(false);
-    setActiveTab('scanwajah');
+    setActiveTab(selectedRole);
     setIsFrameLoading(true);
     setIsExited(false);
     setIsAuthenticated(true);
@@ -108,6 +125,7 @@ export default function App() {
   const handleLogout = () => {
     try {
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(ROLE_KEY);
     } catch {
       // Ignore storage restrictions
     }
@@ -122,6 +140,7 @@ export default function App() {
   const handleExitApp = () => {
     try {
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(ROLE_KEY);
     } catch {
       // Ignore storage restrictions
     }
@@ -207,6 +226,30 @@ export default function App() {
             </div>
 
             <form onSubmit={handleLogin} noValidate className="space-y-5">
+              <div>
+                <label
+                  htmlFor="portal-username"
+                  className="block text-sm font-semibold text-slate-700 mb-2"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <select
+                    id="portal-username"
+                    value={selectedRole}
+                    onChange={(e) => setSelectedRole(e.target.value as AppTabId)}
+                    className="w-full min-h-[46px] pl-4 pr-11 text-base text-slate-900 bg-slate-50 border border-slate-300 rounded-xl appearance-none transition-colors focus:outline-none focus:bg-white focus:border-school-primary focus:ring-2 focus:ring-school-primary/15 cursor-pointer"
+                  >
+                    <option value="scanwajah">Piket Harian</option>
+                    <option value="absensikelas">Wali Kelas</option>
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="portal-password"
