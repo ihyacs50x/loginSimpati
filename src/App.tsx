@@ -4,7 +4,7 @@
  */
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Eye, EyeOff, LogOut, ScanFace, Loader2, ChevronDown } from 'lucide-react';
+import { Eye, EyeOff, LogOut, Loader2, ChevronDown } from 'lucide-react';
 import { SchoolLogo } from './components/SchoolLogo';
 import { GuidedTour, PIKET_TOUR_STEPS } from './components/GuidedTour';
 
@@ -374,47 +374,8 @@ export default function App() {
         </button>
       </header>
 
-      {activeTab === 'scanwajah' && (
-        <nav
-          aria-label="Pilih aplikasi"
-          className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 sm:gap-2 shrink-0 overflow-x-auto"
-          role="tablist"
-        >
-          {APP_TABS.filter((tab) => tab.id === 'scanwajah').map((tab) => {
-            const isActive = tab.id === activeTab;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                data-tour={`tab-${tab.id}`}
-                aria-selected={isActive}
-                aria-controls={`panel-${tab.id}`}
-                onClick={() => handleSelectTab(tab.id)}
-                className={`relative inline-flex items-center gap-2 px-4 py-3.5 min-h-[48px] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-school-primary cursor-pointer ${
-                  isActive
-                    ? 'text-school-primary'
-                    : 'text-slate-600 hover:text-school-primary'
-                }`}
-              >
-                <ScanFace className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{tab.label}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 right-0 bottom-0 h-[3px] bg-school-primary rounded-t-sm"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
       <main
         id={`panel-${currentTab.id}`}
-        role="tabpanel"
         data-tour="workspace"
         className="relative flex-1 min-h-0 bg-white"
       >

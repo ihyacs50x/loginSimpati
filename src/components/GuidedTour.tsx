@@ -49,16 +49,6 @@ export const PIKET_TOUR_STEPS: TourStep[] = [
     icon: 'brand',
   },
   {
-    id: 'tab-scanwajah',
-    target: 'tab-scanwajah',
-    title: 'Tab Scan Wajah',
-    description:
-      'Gunakan tab ini untuk membuka aplikasi pemindai wajah guna mencatat keterlambatan siswa secara cepat dan terhubung ke Google Sheets.',
-    placement: 'bottom',
-    padding: 6,
-    icon: 'scanwajah',
-  },
-  {
     id: 'kamera-scan',
     target: 'workspace',
     iframeSelector: '[data-tour="kamera-scan"]',
