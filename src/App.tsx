@@ -42,14 +42,8 @@ export default function App() {
       return false;
     }
   });
-  const [selectedRole, setSelectedRole] = useState<AppTabId>(() => {
-    try {
-      const saved = sessionStorage.getItem(ROLE_KEY);
-      return saved === 'absensikelas' ? 'absensikelas' : 'scanwajah';
-    } catch {
-      return 'scanwajah';
-    }
-  });
+  const [selectedRole, setSelectedRole] = useState<AppTabId | ''>('');
+  const [usernameError, setUsernameError] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -96,6 +90,11 @@ export default function App() {
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (!selectedRole) {
+      setUsernameError('Pilih username terlebih dahulu.');
+      return;
+    }
+
     if (!password.trim()) {
       setErrorMessage('Masukkan password terlebih dahulu.');
       return;
@@ -113,6 +112,7 @@ export default function App() {
       // Ignore storage restrictions
     }
 
+    setUsernameError('');
     setErrorMessage('');
     setPassword('');
     setShowPassword(false);
@@ -132,6 +132,8 @@ export default function App() {
 
     setIsAuthenticated(false);
     setIsExited(false);
+    setSelectedRole('');
+    setUsernameError('');
     setPassword('');
     setShowPassword(false);
     setErrorMessage('');
@@ -146,6 +148,8 @@ export default function App() {
     }
 
     setIsAuthenticated(false);
+    setSelectedRole('');
+    setUsernameError('');
     setPassword('');
     setShowPassword(false);
     setErrorMessage('');
@@ -237,17 +241,46 @@ export default function App() {
                   <select
                     id="portal-username"
                     value={selectedRole}
-                    onChange={(e) => setSelectedRole(e.target.value as AppTabId)}
-                    className="w-full min-h-[46px] pl-4 pr-11 text-base text-slate-900 bg-slate-50 border border-slate-300 rounded-xl appearance-none transition-colors focus:outline-none focus:bg-white focus:border-school-primary focus:ring-2 focus:ring-school-primary/15 cursor-pointer"
+                    onChange={(e) => {
+                      setSelectedRole(e.target.value as AppTabId | '');
+                      if (usernameError) {
+                        setUsernameError('');
+                      }
+                    }}
+                    aria-invalid={Boolean(usernameError)}
+                    aria-describedby={usernameError ? 'username-error' : undefined}
+                    className={`w-full min-h-[46px] pl-4 pr-11 text-base bg-slate-50 border rounded-xl appearance-none transition-colors focus:outline-none focus:bg-white cursor-pointer ${
+                      selectedRole ? 'text-slate-900' : 'text-slate-400'
+                    } ${
+                      usernameError
+                        ? 'border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-100'
+                        : 'border-slate-300 focus:border-school-primary focus:ring-2 focus:ring-school-primary/15'
+                    }`}
                   >
-                    <option value="scanwajah">Piket Harian</option>
-                    <option value="absensikelas">Wali Kelas</option>
+                    <option value="" disabled>
+                      Pilih username
+                    </option>
+                    <option value="scanwajah" className="text-slate-900">
+                      Piket Harian
+                    </option>
+                    <option value="absensikelas" className="text-slate-900">
+                      Wali Kelas
+                    </option>
                   </select>
                   <ChevronDown
                     className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"
                     aria-hidden="true"
                   />
                 </div>
+                {usernameError && (
+                  <p
+                    id="username-error"
+                    role="alert"
+                    className="mt-2 text-sm font-medium text-red-700"
+                  >
+                    {usernameError}
+                  </p>
+                )}
               </div>
 
               <div>
